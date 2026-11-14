@@ -1,0 +1,126 @@
+:root,
+[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --sonix-bg: #0b0e12;
+  --sonix-bg-soft: #11161b;
+  --sonix-surface: #151b20;
+  --sonix-surface-raised: #1c242a;
+  --sonix-surface-hover: #263139;
+  --sonix-border: rgb(255 255 255 / 8%);
+  --sonix-border-strong: rgb(255 255 255 / 14%);
+  --sonix-text: #f2f6f5;
+  --sonix-text-muted: #a7b3b4;
+  --sonix-text-subtle: #788789;
+  --sonix-accent: #4fd1c5;
+  --sonix-accent-hover: #7de1d8;
+  --sonix-accent-rgb: 79, 209, 197;
+  --sonix-accent-secondary: #e7b66b;
+  --sonix-success: #68d6a8;
+  --sonix-danger: #ff7d86;
+  --sonix-radius-sm: 0.7rem;
+  --sonix-radius: 1rem;
+  --sonix-radius-lg: 1.35rem;
+  --sonix-shadow: 0 18px 48px rgb(0 0 0 / 28%);
+  --sonix-shadow-soft: 0 10px 28px rgb(0 0 0 / 18%);
+  --sonix-navbar-bg: rgb(11 14 18 / 82%);
+  --sonix-input-bg: #10161a;
+  --sonix-modal-bg: linear-gradient(155deg, #1d272d, #12181c 72%);
+
+  --bs-body-bg: var(--sonix-bg);
+  --bs-body-color: var(--sonix-text);
+  --bs-secondary-color: var(--sonix-text-muted);
+  --bs-tertiary-color: var(--sonix-text-subtle);
+  --bs-primary: var(--sonix-accent);
+  --bs-primary-rgb: var(--sonix-accent-rgb);
+  --bs-link-color: var(--sonix-accent-hover);
+  --bs-link-hover-color: #b7f0eb;
+  --bs-border-color: var(--sonix-border);
+  --bs-border-radius: var(--sonix-radius-sm);
+  --bs-border-radius-lg: var(--sonix-radius);
+}
+
+[data-bs-theme="light"] {
+  color-scheme: light;
+  --sonix-bg: #f4f7f7;
+  --sonix-bg-soft: #e9eeee;
+  --sonix-surface: #ffffff;
+  --sonix-surface-raised: #ffffff;
+  --sonix-surface-hover: #eaf5f3;
+  --sonix-border: rgb(26 52 54 / 12%);
+  --sonix-border-strong: rgb(26 52 54 / 20%);
+  --sonix-text: #172326;
+  --sonix-text-muted: #5b6b6d;
+  --sonix-text-subtle: #7d8d8e;
+  --sonix-accent: #168f87;
+  --sonix-accent-hover: #0c756e;
+  --sonix-accent-rgb: 22, 143, 135;
+  --sonix-accent-secondary: #a96d1f;
+  --sonix-shadow: 0 18px 48px rgb(35 67 69 / 14%);
+  --sonix-shadow-soft: 0 10px 28px rgb(35 67 69 / 10%);
+  --sonix-navbar-bg: rgb(244 247 247 / 86%);
+  --sonix-input-bg: #ffffff;
+  --sonix-modal-bg: linear-gradient(155deg, #ffffff, #eef4f3 72%);
+
+  --bs-body-bg: var(--sonix-bg);
+  --bs-body-color: var(--sonix-text);
+  --bs-secondary-color: var(--sonix-text-muted);
+  --bs-tertiary-color: var(--sonix-text-subtle);
+  --bs-primary: var(--sonix-accent);
+  --bs-primary-rgb: var(--sonix-accent-rgb);
+  --bs-link-color: var(--sonix-accent-hover);
+  --bs-link-hover-color: #075f59;
+  --bs-border-color: var(--sonix-border);
+}
+
+html {
+  min-width: 320px;
+  background: var(--sonix-bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at 12% -10%, rgb(var(--sonix-accent-rgb) / 10%), transparent 28rem),
+    var(--sonix-bg);
+  color: var(--sonix-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-bs-theme="light"] body {
+  background:
+    radial-gradient(circle at 12% -10%, rgb(var(--sonix-accent-rgb) / 12%), transparent 28rem),
+    var(--sonix-bg);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+::selection {
+  background: rgb(var(--sonix-accent-rgb) / 32%);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sonix-accent-hover);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
