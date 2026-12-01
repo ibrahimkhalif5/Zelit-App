@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { History, Music2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { History, Music2, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../../components/common/Button';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import PageHeader from '../../components/common/PageHeader';
-import { getListeningHistory } from '../../services/userLibraryService';
+import { clearListeningHistory, getListeningHistory } from '../../services/userLibraryService';
+import { confirmAction, showSuccess } from '../../utils/alerts';
 
 const formatPlayedAt = (value) => {
   const date = new Date(value);
@@ -17,20 +18,24 @@ export default function ListeningHistory() {
   const [page, setPage] = useState(1);
   const [loadedPage, setLoadedPage] = useState(null);
   const [error, setError] = useState('');
+  const [isClearing, setIsClearing] = useState(false);
+  const requestIdRef = useRef(0);
   const isLoading = loadedPage !== page;
 
   useEffect(() => {
     let isCurrent = true;
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
     getListeningHistory({ page, limit: 20 })
       .then((result) => {
-        if (isCurrent) {
+        if (isCurrent && requestIdRef.current === requestId) {
           setHistory(result);
           setError('');
           setLoadedPage(page);
         }
       })
       .catch((requestError) => {
-        if (isCurrent) {
+        if (isCurrent && requestIdRef.current === requestId) {
           setError(requestError.response?.data?.error || 'Unable to load your listening history.');
           setLoadedPage(page);
         }
@@ -38,9 +43,42 @@ export default function ListeningHistory() {
     return () => { isCurrent = false; };
   }, [page]);
 
+  const handleClearHistory = async () => {
+    const confirmation = await confirmAction({
+      title: 'Clear listening history?',
+      text: 'This permanently removes your listening events. Your favourites will not be affected.',
+      confirmText: 'Clear history',
+      danger: true,
+    });
+    if (!confirmation.isConfirmed) return;
+
+    setIsClearing(true);
+    setError('');
+    requestIdRef.current += 1;
+    try {
+      const result = await clearListeningHistory();
+      setHistory({ items: [], page: 1, pageCount: 0, total: 0 });
+      setPage(1);
+      setLoadedPage(1);
+      await showSuccess('Listening history cleared', `${result.cleared} ${result.cleared === 1 ? 'event was' : 'events were'} removed.`);
+    } catch (requestError) {
+      setError(requestError.response?.data?.error || 'Unable to clear your listening history.');
+    } finally {
+      setIsClearing(false);
+    }
+  };
+
   return (
     <main className="dashboard-page">
-      <PageHeader title="Listening history" subtitle="Playback starts recorded for your account." />
+      <PageHeader
+        title="Listening history"
+        subtitle="Playback starts recorded for your account."
+        action={history.total > 0 && (
+          <Button variant="outline-light" size="sm" disabled={isLoading || isClearing} onClick={handleClearHistory}>
+            <Trash2 size={15} /> {isClearing ? 'Clearing…' : 'Clear history'}
+          </Button>
+        )}
+      />
       {error && <ErrorMessage title="History unavailable">{error}</ErrorMessage>}
       {isLoading ? (
         <div className="dashboard-inline-loading" role="status">Loading your listening history…</div>

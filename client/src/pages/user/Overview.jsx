@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Heart, ListMusic, Music2 } from 'lucide-react';
+import { ArrowRight, Heart, ListMusic, Music2, RotateCcw, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Badge from '../../components/common/Badge';
 import Button from '../../components/common/Button';
@@ -10,12 +10,18 @@ import LoadingSkeleton from '../../components/common/LoadingSkeleton';
 import MusicLoadingState from '../../components/common/MusicLoadingState';
 import MusicDataNotice from '../../components/common/MusicDataNotice';
 import PageHeader from '../../components/common/PageHeader';
-import { getOverview } from '../../services/userLibraryService';
-import { getMusicDataMetadata, getTrendingTracks } from '../../services/musicService';
+import { getFavourites, getOverview } from '../../services/userLibraryService';
+import { getMusicDataMetadata, getTrendingTracks, searchTracks } from '../../services/musicService';
 import { getFriendlyMusicError } from '../../utils/musicErrors';
 import { useAudio } from '../../hooks/useAudio';
 import { useAuth } from '../../hooks/useAuth';
 import DiscoverTrackCard from '../discover/DiscoverTrackCard';
+import { confirmAction } from '../../utils/alerts';
+import {
+  getPersonalizedRecommendationsEnabled,
+  setPersonalizedRecommendationsEnabled,
+} from '../../utils/recommendationPreferences';
+import { filterRecommendationTracks, getRecommendationQuery } from '../../utils/recommendations';
 
 const formatPlayedAt = (value) => {
   const date = new Date(value);
@@ -33,6 +39,12 @@ export default function Overview() {
   const [trendingRetry, setTrendingRetry] = useState(0);
   const [isLoadingTrending, setIsLoadingTrending] = useState(true);
   const [trendingSource, setTrendingSource] = useState('provider');
+  const [favourites, setFavourites] = useState([]);
+  const [isLoadingTaste, setIsLoadingTaste] = useState(true);
+  const [tasteError, setTasteError] = useState('');
+  const [recommendationResult, setRecommendationResult] = useState(null);
+  const [recommendationsRetry, setRecommendationsRetry] = useState(0);
+  const [recommendationsEnabled, setRecommendationsEnabled] = useState(getPersonalizedRecommendationsEnabled);
   const retryInFlightRef = useRef(false);
 
   useEffect(() => {
@@ -43,6 +55,25 @@ export default function Overview() {
         if (isCurrent) setOverviewError(error.response?.data?.error || 'Unable to load your dashboard data.');
       })
       .finally(() => { if (isCurrent) setIsLoadingOverview(false); });
+    return () => { isCurrent = false; };
+  }, []);
+
+  useEffect(() => {
+    let isCurrent = true;
+    getFavourites()
+      .then((result) => {
+        if (!Array.isArray(result)) throw new TypeError('The favourites response was invalid.');
+        if (isCurrent) {
+          setFavourites(result);
+          setTasteError('');
+        }
+      })
+      .catch((error) => {
+        if (isCurrent) {
+          setTasteError(error.response?.data?.error || 'Unable to load favourites for personalized picks.');
+        }
+      })
+      .finally(() => { if (isCurrent) setIsLoadingTaste(false); });
     return () => { isCurrent = false; };
   }, []);
 
@@ -68,6 +99,65 @@ export default function Overview() {
     return () => { isCurrent = false; };
   }, [trendingRetry]);
 
+  const recommendationQuery = getRecommendationQuery(favourites, overview?.recentHistory || []);
+  const recommendationTerm = recommendationQuery?.query || '';
+  const recommendationReason = recommendationQuery?.basedOn || '';
+  const recommendationRequestKey = `${recommendationTerm}:${recommendationsRetry}`;
+  const activeRecommendationResult = recommendationResult?.key === recommendationRequestKey
+    ? recommendationResult
+    : null;
+  const recommendations = activeRecommendationResult?.tracks || [];
+  const recommendationsError = activeRecommendationResult?.error || '';
+  const isLoadingRecommendations = Boolean(
+    recommendationsEnabled
+    && !isLoadingTaste
+    && !isLoadingOverview
+    && recommendationTerm
+    && !activeRecommendationResult,
+  );
+
+  useEffect(() => {
+    if (!recommendationsEnabled || isLoadingTaste || isLoadingOverview || !recommendationTerm) {
+      return undefined;
+    }
+
+    let isCurrent = true;
+    searchTracks(recommendationTerm)
+      .then((result) => {
+        if (!Array.isArray(result)) throw new TypeError('The recommendation search response was invalid.');
+        if (isCurrent) {
+          setRecommendationResult({
+            key: recommendationRequestKey,
+            tracks: filterRecommendationTracks(
+              result,
+              [...favourites, ...(overview?.recentHistory || [])],
+            ).slice(0, 5),
+            error: '',
+          });
+        }
+      })
+      .catch((error) => {
+        if (isCurrent) {
+          setRecommendationResult({
+            key: recommendationRequestKey,
+            tracks: [],
+            error: getFriendlyMusicError(error),
+          });
+        }
+      });
+    return () => { isCurrent = false; };
+  }, [
+    favourites,
+    isLoadingOverview,
+    isLoadingTaste,
+    overview,
+    recommendationReason,
+    recommendationRequestKey,
+    recommendationTerm,
+    recommendationsEnabled,
+    recommendationsRetry,
+  ]);
+
   const totals = overview?.totals;
   const retryTrending = () => {
     if (retryInFlightRef.current || isLoadingTrending) return;
@@ -76,6 +166,49 @@ export default function Overview() {
     setIsLoadingTrending(true);
     setTrendingRetry((value) => value + 1);
   };
+
+  const resetRecommendations = async () => {
+    const confirmation = await confirmAction({
+      title: 'Reset personalized recommendations?',
+      text: 'This pauses personalized picks and returns discovery to the regular charts. Your listening history and favourites will stay saved.',
+      confirmText: 'Reset recommendations',
+    });
+    if (!confirmation.isConfirmed) return;
+
+    try {
+      setPersonalizedRecommendationsEnabled(false);
+      setRecommendationsEnabled(false);
+      setRecommendationResult(null);
+    } catch (error) {
+      setRecommendationResult({
+        key: recommendationRequestKey,
+        tracks: [],
+        error: error.message || 'Unable to reset personalized recommendations.',
+      });
+    }
+  };
+
+  const renderTrackGrid = (items) => (
+    <div className="row row-cols-2 row-cols-lg-3 row-cols-xl-5 g-3">
+      {items.map((track) => (
+        <div className="col" key={track.spotifyId}>
+          <DiscoverTrackCard
+            track={track}
+            tracks={items}
+            playlists={[]}
+            showPlaylistAction={false}
+            currentTrack={currentTrack}
+            isPlaying={isPlaying}
+            activeDropdown={null}
+            onPlayTrack={playTrack}
+            onTogglePlay={togglePlay}
+            onToggleDropdown={() => {}}
+            onAddToPlaylist={() => {}}
+          />
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <main className="dashboard-overview">
@@ -121,6 +254,63 @@ export default function Overview() {
 
       <section className="dashboard-section">
         <div className="dashboard-section-heading">
+          <div>
+            <span className="section-eyebrow"><Sparkles size={14} /> Your taste</span>
+            <h2>Made for you</h2>
+          </div>
+          {recommendationsEnabled ? (
+            <Button variant="outline-light" size="sm" onClick={resetRecommendations}>
+              <RotateCcw size={15} /> Reset recommendations
+            </Button>
+          ) : (
+            <Link className="section-link" to="/dashboard/settings">Turn on in settings <ArrowRight size={15} /></Link>
+          )}
+        </div>
+        {!recommendationsEnabled ? (
+          <p className="recommendations-paused" role="status">
+            Personalized picks are paused. Your history and favourites have not been changed.
+          </p>
+        ) : isLoadingOverview || isLoadingTaste ? (
+          <MusicLoadingState message="Finding picks from your library…" cards={3} />
+        ) : (
+          <>
+            {tasteError && <ErrorMessage title="Some taste signals are unavailable">{tasteError}</ErrorMessage>}
+            {!recommendationTerm ? (
+              <EmptyState
+                icon={<Sparkles size={20} />}
+                title="Save or play a few tracks"
+                description="Your favourites and listening history will help us find music that fits your taste."
+                action={<Link className="btn btn-primary sonix-btn" to="/dashboard/explore">Explore music <ArrowRight size={15} /></Link>}
+              />
+            ) : isLoadingRecommendations ? (
+              <MusicLoadingState message="Finding picks from your library…" cards={3} />
+            ) : recommendationsError ? (
+              <ErrorMessage
+                title="Personalized picks unavailable"
+                action={<Button variant="outline-light" size="sm" disabled={isLoadingRecommendations} onClick={() => setRecommendationsRetry((value) => value + 1)}>Retry</Button>}
+              >
+                {recommendationsError}
+              </ErrorMessage>
+            ) : recommendations.length ? (
+              <>
+                <p className="recommendations-context">
+                  Inspired by {recommendationReason === 'genre' ? 'genres' : 'artists'} in your favourites and listening history.
+                </p>
+                {renderTrackGrid(recommendations)}
+              </>
+            ) : (
+              <EmptyState
+                icon={<Sparkles size={20} />}
+                title="No new matches yet"
+                description="Try saving or playing more music to shape your personalized picks."
+              />
+            )}
+          </>
+        )}
+      </section>
+
+      <section className="dashboard-section">
+        <div className="dashboard-section-heading">
           <div><span className="section-eyebrow">From the live chart</span><h2>Trending picks</h2></div>
           <Link className="section-link" to="/trending">View chart <ArrowRight size={15} /></Link>
         </div>
@@ -131,25 +321,7 @@ export default function Overview() {
               {trendingError}{trending.length > 0 ? ' Your previously loaded picks are still available.' : ''}
             </ErrorMessage>}
             {trending.length ? (
-            <div className="row row-cols-2 row-cols-lg-3 row-cols-xl-5 g-3">
-              {trending.map((track) => (
-                <div className="col" key={track.spotifyId}>
-                  <DiscoverTrackCard
-                    track={track}
-                    tracks={trending}
-                    playlists={[]}
-                    showPlaylistAction={false}
-                    currentTrack={currentTrack}
-                    isPlaying={isPlaying}
-                    activeDropdown={null}
-                    onPlayTrack={playTrack}
-                    onTogglePlay={togglePlay}
-                    onToggleDropdown={() => {}}
-                    onAddToPlaylist={() => {}}
-                  />
-                </div>
-              ))}
-            </div>
+            renderTrackGrid(trending)
             ) : !trendingError && !isLoadingTrending ? <EmptyState icon={<Music2 size={20} />} title="No chart picks returned" description="The chart did not return tracks right now." /> : null}
           </>
         )}

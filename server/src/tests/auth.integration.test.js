@@ -201,6 +201,17 @@ test('registration, login, profile and protected playlist access use persisted a
   assert.equal(overview.totals.favourites, 1);
   assert.equal(overview.totals.listeningEvents, 1);
 
+  const clearHistoryResponse = await fetch(`${baseUrl}/api/library/history`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${updatedLogin.token}` },
+  });
+  assert.equal(clearHistoryResponse.status, 200);
+  assert.deepEqual(await clearHistoryResponse.json(), { cleared: 1 });
+  const emptyHistory = await fetch(`${baseUrl}/api/library/history`, {
+    headers: { Authorization: `Bearer ${updatedLogin.token}` },
+  }).then((response) => response.json());
+  assert.equal(emptyHistory.total, 0);
+
   const removeFavouriteResponse = await fetch(`${baseUrl}/api/library/favourites/${encodeURIComponent(testTrack.spotifyId)}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${updatedLogin.token}` },

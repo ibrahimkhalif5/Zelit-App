@@ -17,13 +17,13 @@
   border-color: transparent;
   background: linear-gradient(115deg, var(--sonix-accent), var(--sonix-accent-hover));
   box-shadow: 0 8px 22px rgb(var(--sonix-accent-rgb) / 20%);
-  color: #062523;
+  color: var(--sonix-accent-foreground);
 }
 
 .sonix-btn.btn-primary:hover:not(:disabled) {
   background: linear-gradient(115deg, var(--sonix-accent-hover), var(--sonix-accent));
   box-shadow: 0 10px 28px rgb(var(--sonix-accent-rgb) / 28%);
-  color: #062523;
+  color: var(--sonix-accent-foreground);
 }
 
 .sonix-btn.btn-outline-light {

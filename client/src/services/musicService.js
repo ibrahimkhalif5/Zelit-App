@@ -1,5 +1,4 @@
 import apiClient from './apiClient';
-import { isSupportedDirectAudioUrl } from '../utils/audioSources';
 
 const responseSources = new WeakMap();
 let genreOptionsCache = null;
@@ -18,20 +17,6 @@ const returnMusicData = (response) => {
 const refreshConfig = (forceRefresh) => (forceRefresh ? { headers: { 'Cache-Control': 'no-cache' } } : undefined);
 
 export const getMusicDataMetadata = (data) => responseSources.get(data) || { source: 'provider', cachedAt: null };
-
-export const isApplePreviewUrl = (value) => {
-  if (typeof value !== 'string') return false;
-  try {
-    const url = new URL(value);
-    return url.protocol === 'https:'
-      && ['audio-ssl.itunes.apple.com', 'audio.itunes.apple.com'].includes(url.hostname)
-      && /audiopreview/i.test(url.pathname);
-  } catch {
-    return false;
-  }
-};
-
-export { isSupportedDirectAudioUrl };
 
 export const getTrendingTracks = async ({ forceRefresh = false } = {}) => {
   const response = await apiClient.get('/music/new-releases', refreshConfig(forceRefresh));
@@ -99,9 +84,6 @@ export const resolveTrack = async (track) => {
       trackId: track.trackId,
       title: track.title,
       artist: track.artist,
-      previewUrl: track.previewUrl,
-      directAudioUrl: track.directAudioUrl,
-      directAudioFormat: track.directAudioFormat,
       durationMs: track.durationMs,
     },
   });

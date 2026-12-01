@@ -54,7 +54,7 @@ export default function AlbumDetails() {
         <img src={album.artwork || '/music-artwork-placeholder.svg'} alt={`${album.title} artwork`} onError={(event) => { event.currentTarget.src = '/music-artwork-placeholder.svg'; }} />
         <div><span className="detail-eyebrow">{album.genre || 'Album'}</span><h2>{album.title}</h2><p>{album.artistId ? <Link to={`/artists/${album.artistId}`}>{album.artist}</Link> : album.artist}</p><dl><div><dt>Release date</dt><dd>{album.releaseDate || '—'}</dd></div><div><dt>Catalog tracks</dt><dd>{album.trackCount || album.tracks.length}</dd></div></dl>{album.albumViewUrl && <a className="btn btn-outline-light sonix-btn" href={album.albumViewUrl} target="_blank" rel="noreferrer">Open in Apple Music <ExternalLink size={15} /></a>}</div>
       </section>
-      <section className="admin-panel album-track-panel"><div className="admin-panel-heading"><div><h2>Tracks</h2><p>Full-length playback is attempted through a matched, embeddable YouTube video; Apple previews are opt-in fallbacks.</p></div></div>
+      <section className="admin-panel album-track-panel"><div className="admin-panel-heading"><div><h2>Tracks</h2><p>Full-length playback is attempted through a matched, embeddable YouTube video.</p></div></div>
         <DataTable className="admin-table" caption={`Tracks on ${album.title}`} rows={album.tracks} columns={[
           { key: 'title', header: 'Track', render: (track) => <span className="admin-track-cell">{track.title}<small>{track.artist}</small></span> },
           { key: 'duration', header: 'Duration', render: (track) => formatTrackDuration(track.durationMs) },

@@ -25,6 +25,11 @@ export const getListeningHistory = async ({ page = 1, limit = 20 } = {}) => {
   return response.data;
 };
 
+export const clearListeningHistory = async () => {
+  const response = await apiClient.delete('/library/history');
+  return response.data;
+};
+
 export const recordListening = async (track) => {
   const response = await apiClient.post('/library/history', track);
   return response.data;

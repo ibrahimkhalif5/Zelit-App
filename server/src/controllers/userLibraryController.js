@@ -29,6 +29,11 @@ exports.getListeningHistory = async (req, res) => {
   res.json(history);
 };
 
+exports.clearListeningHistory = async (req, res) => {
+  const result = await userLibraryService.clearListeningHistory(req.userId);
+  res.json(result);
+};
+
 exports.recordListening = async (req, res) => {
   const record = await userLibraryService.recordListening(req.userId, req.body);
   res.status(201).json(record);

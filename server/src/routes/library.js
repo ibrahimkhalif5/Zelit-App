@@ -18,6 +18,7 @@ router.get('/favourites', userLibraryController.getFavourites);
 router.post('/favourites', validateRequest(validateTrackSnapshot), userLibraryController.addFavourite);
 router.delete('/favourites/:spotifyId', validateRequest(validateFavouriteId), userLibraryController.removeFavourite);
 router.get('/history', validateRequest(validateHistoryPagination), userLibraryController.getListeningHistory);
+router.delete('/history', userLibraryController.clearListeningHistory);
 router.post('/history', validateRequest(validateTrackSnapshot), userLibraryController.recordListening);
 
 module.exports = router;

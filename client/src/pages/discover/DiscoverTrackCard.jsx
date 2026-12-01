@@ -22,7 +22,7 @@ export default function DiscoverTrackCard({
 }) {
   const isCurrentTrack = currentTrack?.spotifyId === track.spotifyId;
   const isThisTrackPlaying = isCurrentTrack && isPlaying;
-  const hasResolvedPlayback = ['youtube', 'direct_audio', 'apple_preview'].includes(track.playback?.source);
+  const hasResolvedPlayback = track.playback?.source === 'youtube';
 
   return (
     <Card as="article" className="track-card">
@@ -43,7 +43,7 @@ export default function DiscoverTrackCard({
         : <div className="track-artist">{track.artist}</div>}
       {!isCurrentTrack && !hasResolvedPlayback && (
         <small className="track-playback-hint">
-          {track.previewUrl ? 'Apple preview fallback available' : 'Playback checked when selected'}
+          Playback checked when selected
         </small>
       )}
       {track.verifiedOriginArtists?.length > 0 && (

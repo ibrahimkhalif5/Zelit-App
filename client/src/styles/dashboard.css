@@ -103,6 +103,51 @@
   padding: clamp(1.25rem, 4vw, 2.25rem);
 }
 
+.account-preferences-card {
+  margin-bottom: 1.25rem;
+}
+
+.account-preference-toggle {
+  display: flex;
+  max-width: 35rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--sonix-border);
+  cursor: pointer;
+}
+
+.account-preference-toggle > span {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.account-preference-toggle strong {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--sonix-text);
+  font-size: 0.88rem;
+}
+
+.account-preference-toggle strong svg {
+  color: var(--sonix-accent-hover);
+}
+
+.account-preference-toggle small {
+  color: var(--sonix-text-muted);
+  font-size: 0.78rem;
+}
+
+.account-preference-toggle input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+  accent-color: var(--sonix-accent);
+}
+
 .settings-section-heading {
   display: flex;
   align-items: center;
@@ -382,6 +427,27 @@
   color: var(--sonix-text);
   font-size: 1.35rem;
   font-weight: 720;
+}
+
+.dashboard-section-heading .section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.recommendations-context,
+.recommendations-paused {
+  margin: -0.25rem 0 1rem;
+  color: var(--sonix-text-muted);
+  font-size: 0.82rem;
+}
+
+.recommendations-paused {
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--sonix-border);
+  border-radius: 0.8rem;
+  background: var(--sonix-surface);
 }
 
 .recent-history-list,

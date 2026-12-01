@@ -1,10 +1,9 @@
-// The persistent Youtube iframe player bar
-import { useState } from 'react';
+// The persistent YouTube video player bar
+import { useEffect, useRef, useState } from 'react';
 import { useAudio } from '../hooks/useAudio';
-import { Play, Pause, Music, Shuffle, SkipBack, SkipForward, Repeat, Volume2, VolumeX, X } from 'lucide-react';
+import { Music, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import Playbar from './Playbar';
 
-// Calls a default image url anytime a false image refuses to load.
 const FALLBACK_ARTWORK = '/music-artwork-placeholder.svg';
 
 export default function Player() {
@@ -20,8 +19,6 @@ export default function Player() {
     toggleRepeat,
     isLoading,
     playbackError,
-    previewAvailable,
-    playPreviewFallback,
     activeSource,
     volume,
     setVolume,
@@ -29,6 +26,29 @@ export default function Player() {
     closePlayer,
   } = useAudio();
   const [imgSrc, setImgSrc] = useState(null);
+  const [isVolumeOpen, setIsVolumeOpen] = useState(false);
+  const volumeControlRef = useRef(null);
+  const volumeButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!isVolumeOpen) return undefined;
+
+    const handleOutsidePointerDown = (event) => {
+      if (!volumeControlRef.current?.contains(event.target)) setIsVolumeOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      setIsVolumeOpen(false);
+      volumeButtonRef.current?.focus();
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isVolumeOpen]);
 
   if (!currentTrack) return null;
 
@@ -46,16 +66,11 @@ export default function Player() {
         <div className="player-track-info">
           <div className="player-title">{currentTrack.title}</div>
           <div className="player-artist">{currentTrack.artist}</div>
-          {isLoading && <div className="player-status" role="status">Finding an available source…</div>}
+          {isLoading && <div className="player-status" role="status">Finding an available video…</div>}
           {playbackError && (
             <div className="player-status player-status-error" role="alert">
               {playbackError}
               <button className="player-retry-button" type="button" onClick={retryCurrentTrack}>Retry</button>
-              {previewAvailable && activeSource !== 'apple_preview' && (
-                <button className="player-retry-button player-preview-button" type="button" onClick={playPreviewFallback}>
-                  Play Apple preview
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -107,24 +122,44 @@ export default function Player() {
           >
             <Repeat size={20} />
           </button>
-          <label className="player-volume-control" aria-label="Volume">
-            {volume === 0 ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            <input
-              className="player-volume-slider"
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={volume}
-              onChange={(event) => setVolume(event.target.value)}
-              aria-label="Volume"
-            />
-          </label>
+          <div className="player-volume-control" ref={volumeControlRef}>
+            <button
+              ref={volumeButtonRef}
+              className="player-volume-button"
+              type="button"
+              onClick={() => setIsVolumeOpen((isOpen) => !isOpen)}
+              aria-label="Adjust volume"
+              aria-expanded={isVolumeOpen}
+              aria-controls="player-volume-popover"
+              title="Adjust volume"
+            >
+              {volume === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+            {isVolumeOpen && (
+              <div className="player-volume-popover" id="player-volume-popover" role="group" aria-label="Volume controls">
+                <div className="player-volume-heading">
+                  <span>Volume</span>
+                  <output>{Math.round(volume * 100)}%</output>
+                </div>
+                <input
+                  className="player-volume-slider"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={volume}
+                  onChange={(event) => setVolume(event.target.value)}
+                  aria-label="Volume"
+                  aria-valuetext={`${Math.round(volume * 100)} percent`}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <div className="player-caption">
         <Music size={16} />
-        {activeSource === 'direct_audio' ? 'Direct audio · full track' : activeSource === 'apple_preview' ? 'Apple Music preview · up to 30 seconds' : activeSource === 'youtube' ? 'YouTube video · full video duration' : previewAvailable ? 'Full playback unavailable · preview available' : 'Provider playback'}
+        {activeSource === 'youtube' ? 'YouTube video · full video duration' : 'Video playback'}
       </div>
       <button
         className="player-close-button"

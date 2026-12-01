@@ -84,6 +84,11 @@ exports.getListeningHistory = async (userId, { page, limit }) => {
   };
 };
 
+exports.clearListeningHistory = async (userId) => {
+  const result = await ListeningHistory.deleteMany({ userId });
+  return { cleared: result.deletedCount };
+};
+
 exports.recordListening = async (userId, track) => ListeningHistory.create({
   userId,
   ...toTrackSnapshot(track),

@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { KeyRound } from 'lucide-react';
+import { KeyRound, Sparkles } from 'lucide-react';
 import Button from '../../components/common/Button';
 import Card from '../../components/common/Card';
 import ErrorMessage from '../../components/common/ErrorMessage';
 import FormField from '../../components/common/FormField';
 import PageHeader from '../../components/common/PageHeader';
 import { changePassword } from '../../services/authService';
+import {
+  getPersonalizedRecommendationsEnabled,
+  setPersonalizedRecommendationsEnabled,
+} from '../../utils/recommendationPreferences';
 
 const EMPTY_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
@@ -14,6 +18,9 @@ export default function AccountSettings() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [recommendationsEnabled, setRecommendationsEnabled] = useState(getPersonalizedRecommendationsEnabled);
+  const [preferenceError, setPreferenceError] = useState('');
+  const [preferencesSaved, setPreferencesSaved] = useState(false);
 
   const handleChange = (event) => {
     setFormData((previous) => ({ ...previous, [event.target.name]: event.target.value }));
@@ -45,9 +52,48 @@ export default function AccountSettings() {
     }
   };
 
+  const handleRecommendationsChange = (event) => {
+    const enabled = event.target.checked;
+    try {
+      setPersonalizedRecommendationsEnabled(enabled);
+      setRecommendationsEnabled(enabled);
+      setPreferenceError('');
+      setPreferencesSaved(true);
+    } catch (requestError) {
+      setPreferenceError(requestError.message || 'Unable to save your discovery preference.');
+      setPreferencesSaved(false);
+    }
+  };
+
   return (
     <main className="public-page container-xxl">
-      <PageHeader title="Account settings" subtitle="Manage the password used to sign in to ZELIT." />
+      <PageHeader title="Account settings" subtitle="Manage your password and discovery preferences." />
+
+      <Card className="account-settings-card account-preferences-card">
+        <div className="settings-section-heading">
+          <div className="profile-avatar" aria-hidden="true"><Sparkles size={24} /></div>
+          <div>
+            <h2>Discovery preferences</h2>
+            <p>Choose whether your listening activity informs your music picks.</p>
+          </div>
+        </div>
+
+        {preferenceError && <ErrorMessage title="Preference was not saved">{preferenceError}</ErrorMessage>}
+        {preferencesSaved && <div className="profile-success" role="status">Your preferences were saved on this device.</div>}
+
+        <label className="account-preference-toggle">
+          <span>
+            <strong><Sparkles size={16} /> Personalized recommendations</strong>
+            <small>Use your listening history and favourites to find more music.</small>
+          </span>
+          <input
+            type="checkbox"
+            checked={recommendationsEnabled}
+            onChange={handleRecommendationsChange}
+          />
+        </label>
+      </Card>
+
       <Card className="account-settings-card">
         <div className="settings-section-heading">
           <div className="profile-avatar" aria-hidden="true"><KeyRound size={24} /></div>

@@ -156,8 +156,15 @@ export const useYouTubePlayer = (nextTrackRef, setIsPlaying, onPlaybackStarted, 
     if (!activePlayer || typeof activePlayer.loadVideoById !== 'function') return false;
     currentVideoIdRef.current = videoId;
     ignoreEndRef.current = true;
-    activePlayer.loadVideoById(videoId);
-    return true;
+    try {
+      activePlayer.loadVideoById(videoId);
+      return true;
+    } catch {
+      currentVideoIdRef.current = null;
+      ignoreEndRef.current = false;
+      playbackCallbacksRef.current.onPlaybackError?.('PLAYER_LOAD_FAILED');
+      return false;
+    }
   }, []);
 
   const stopAndClear = useCallback(() => {
