@@ -138,6 +138,45 @@
   pointer-events: none;
 }
 
+.sonix-input.with-trailing-action {
+  padding-right: 3rem;
+}
+
+.sonix-input-trailing-action {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  z-index: 1;
+  display: inline-flex;
+  transform: translateY(-50%);
+}
+
+.sonix-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--sonix-text-subtle);
+  cursor: pointer;
+}
+
+.sonix-password-toggle:hover:not(:disabled) {
+  color: var(--sonix-text);
+}
+
+.sonix-password-toggle:focus-visible {
+  outline: 2px solid rgb(var(--sonix-accent-rgb) / 70%);
+  outline-offset: 1px;
+}
+
+.sonix-password-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .sonix-modal-backdrop {
   position: fixed;
   z-index: 1080;

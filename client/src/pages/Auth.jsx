@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { LogIn, UserPlus, Mail, Lock, User } from 'lucide-react';
+import { LogIn, UserPlus, Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
 import Button from '../components/common/Button';
 import Card from '../components/common/Card';
 import FormField from '../components/common/FormField';
@@ -11,6 +11,7 @@ export default function Auth({ onClose, initialMode = 'login', isPage = false, o
   const { authenticate } = useAuth();
   const [isRegister, setIsRegister] = useState(initialMode === 'register');
   const [formData, setFormData] = useState({ username: '', email: '', password: '' });
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [loading, setLoading] = useState(false);
   const submissionInFlightRef = useRef(false);
 
@@ -113,7 +114,7 @@ export default function Auth({ onClose, initialMode = 'login', isPage = false, o
         <FormField
           label="Password"
           name="password"
-          type="password"
+          type={isPasswordVisible ? 'text' : 'password'}
           minLength={isRegister ? 8 : undefined}
           maxLength={isRegister ? 72 : undefined}
           placeholder="Enter your password"
@@ -123,6 +124,18 @@ export default function Auth({ onClose, initialMode = 'login', isPage = false, o
           disabled={loading}
           value={formData.password}
           onChange={handleChange}
+          trailingAction={(
+            <button
+              className="sonix-password-toggle"
+              type="button"
+              onClick={() => setIsPasswordVisible((visible) => !visible)}
+              aria-label={isPasswordVisible ? 'Hide password' : 'Show password'}
+              aria-pressed={isPasswordVisible}
+              disabled={loading}
+            >
+              {isPasswordVisible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          )}
         />
         <Button className="auth-submit-button" type="submit" disabled={loading}>
           {loading ? 'Processing...' : isRegister ? 'Create account' : 'Log in'}

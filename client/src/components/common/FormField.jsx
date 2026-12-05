@@ -3,6 +3,7 @@ export default function FormField({
   name,
   label,
   icon,
+  trailingAction,
   className = '',
   labelClassName = 'form-label',
   ...inputProps
@@ -15,11 +16,12 @@ export default function FormField({
       <div className={`sonix-input-wrap${icon ? ' has-icon' : ''}`}>
         {icon && <span className="sonix-input-icon" aria-hidden="true">{icon}</span>}
         <input
-          className={`form-control sonix-input${icon ? ' with-icon' : ''}`}
+          className={`form-control sonix-input${icon ? ' with-icon' : ''}${trailingAction ? ' with-trailing-action' : ''}`}
           id={inputId}
           name={name}
           {...inputProps}
         />
+        {trailingAction && <span className="sonix-input-trailing-action">{trailingAction}</span>}
       </div>
     </div>
   );

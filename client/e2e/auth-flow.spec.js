@@ -20,6 +20,24 @@ const fillLogin = async (page) => {
   await page.getByLabel('Password').fill('correct-password');
 };
 
+test('login and registration password fields can be shown and hidden', async ({ page }) => {
+  for (const route of ['/login', '/register']) {
+    await page.goto(route);
+    const password = page.getByRole('textbox', { name: 'Password' });
+    await password.fill('correct-password');
+    await expect(password).toHaveAttribute('type', 'password');
+
+    await page.getByRole('button', { name: 'Show password' }).click();
+    await expect(password).toHaveAttribute('type', 'text');
+    await expect(password).toHaveValue('correct-password');
+    await expect(page.getByRole('button', { name: 'Hide password' })).toHaveAttribute('aria-pressed', 'true');
+
+    await page.getByRole('button', { name: 'Hide password' }).click();
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(password).toHaveValue('correct-password');
+  }
+});
+
 test('successful login stores the session, closes the modal, and updates protected navigation', async ({ page }) => {
   const sessionToken = token();
   await page.route('**/api/auth/login', (route) => route.fulfill({
