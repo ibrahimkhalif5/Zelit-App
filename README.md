@@ -41,6 +41,12 @@ npm run dev
 
 Or run the pieces separately with `npm run dev --prefix server` and `npm run dev --prefix client`. The client calls same-origin `/api`; Vite proxies it to the local Express server during development.
 
+## Deploy to Render
+
+The root `render.yaml` configures one Node web service. Push the repository to GitHub, then create a Blueprint in Render from that repository. Provide `MONGO_URI` for a MongoDB database reachable from Render; Render generates `JWT_SECRET`. The build installs the server and client from their lockfiles and builds the React app; Express serves the built app and API from the same origin. Render sets `PORT` automatically, and `/health` is used for health checks. `.node-version` pins a Vite-compatible Node release.
+
+Set `YOUTUBE_API_KEY` in the Render service environment if full-length YouTube playback is needed. `MUSICBRAINZ_USER_AGENT` is optional. In MongoDB Atlas, configure a database user and network access that allow the Render service to connect. Do not set a client-side API URL for production; the app uses same-origin `/api`. Provision an administrator separately with the documented `seed:admin` command and a strong password; do not commit secrets or place them in the frontend.
+
 ## Administrator provisioning
 
 There is no public admin registration endpoint and no default admin credential. Set `ADMIN_USERNAME`, `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` (12–72 UTF-8 bytes) in the server process environment, confirm `MONGO_URI` is the intended database, then run:
