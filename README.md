@@ -59,9 +59,12 @@ npm test --prefix client
 npm run test:e2e --prefix client
 npm run build --prefix client
 npm test --prefix server
+npm run test:cypress
 ```
 
 `test:e2e` starts the Express music routes and Vite client, checks a mocked combined country+genre interaction, and checks public-page overflow and mobile navigation at 1920, 1366, 1024, 768, 390 and 360 pixels. Cases requiring iTunes-enriched catalog details or previews are skipped when the live iTunes Search endpoint is unavailable. If needed, install the browser from the client directory with `npx playwright install chromium`.
+
+The Cypress playlist CRUD test uses stubbed API responses and only needs the Vite client running (`npm run dev:client` in another terminal). Cypress records its video and screenshot locally under `cypress/videos` and `cypress/screenshots`; those generated files are excluded from Git.
 
 Provider cache TTLs are 90 seconds for the worldwide chart, 2 minutes for each exact iTunes search query, and 1 hour for track/artist/album lookups. Last-known-good entries remain eligible for transient-failure fallback for up to 24 hours. Cache contents are process-local (not shared across server replicas). Manual Retry sends `Cache-Control: no-cache`; responses include `X-Music-Data-Source` (`provider`, `cache`, or `stale-cache`) and, when cached, `X-Music-Data-Cached-At`.
 
