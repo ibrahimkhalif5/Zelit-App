@@ -39,7 +39,7 @@ Run the full app from the repository root:
 npm run dev
 ```
 
-Or run the pieces separately with `npm run dev --prefix server` and `npm run dev --prefix my-music-app/client`. The client calls same-origin `/api`; Vite proxies it to the local Express server during development.
+Or run the pieces separately with `npm run dev --prefix server` and `npm run dev --prefix client`. The client calls same-origin `/api`; Vite proxies it to the local Express server during development.
 
 ## Administrator provisioning
 
@@ -54,10 +54,10 @@ The command creates the account or promotes the matching username/email account,
 ## Tests and verification
 
 ```sh
-npm run lint --prefix my-music-app/client
-npm test --prefix my-music-app/client
-npm run test:e2e --prefix my-music-app/client
-npm run build --prefix my-music-app/client
+npm run lint --prefix client
+npm test --prefix client
+npm run test:e2e --prefix client
+npm run build --prefix client
 npm test --prefix server
 ```
 
